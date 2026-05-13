@@ -719,6 +719,132 @@
         opacity: 0.08;
       }
     }
+
+    /* Jawaban Berhadiah Overlay */
+    .prize-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .prize-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+      background: rgba(4, 8, 20, 0.92);
+    }
+
+    .prize-title {
+      font-family: var(--font-display);
+      font-size: 110px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      text-align: center;
+      line-height: 1.1;
+      opacity: 0;
+      transform: scale(0.3) rotate(-10deg);
+      background: linear-gradient(135deg, #ffd700, #ffaa00, #fff176, #ffd700);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.6)) drop-shadow(0 0 80px rgba(255, 170, 0, 0.3));
+    }
+
+    .prize-overlay.active .prize-title {
+      animation: prizeTextIn 1s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, prizeGlow 1.5s 1.2s ease-in-out infinite alternate, prizeGradient 2s 1.2s linear infinite;
+    }
+
+    .prize-subtitle {
+      font-family: var(--font-body);
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffd700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-top: 20px;
+      opacity: 0;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    .prize-overlay.active .prize-subtitle {
+      animation: prizeFadeUp 0.6s 1s ease-out forwards;
+    }
+
+    .prize-stars {
+      display: flex;
+      gap: 16px;
+      margin-top: 24px;
+      opacity: 0;
+    }
+
+    .prize-overlay.active .prize-stars {
+      animation: prizeFadeUp 0.5s 1.4s ease-out forwards;
+    }
+
+    .prize-star {
+      font-size: 48px;
+      animation: prizeSpin 2s linear infinite;
+    }
+
+    .prize-star:nth-child(2) { animation-delay: 0.3s; }
+    .prize-star:nth-child(3) { animation-delay: 0.6s; }
+    .prize-star:nth-child(4) { animation-delay: 0.9s; }
+    .prize-star:nth-child(5) { animation-delay: 1.2s; }
+
+    .prize-confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      opacity: 0;
+    }
+
+    .prize-overlay.active .prize-confetti {
+      animation: confettiFall var(--fall-dur) var(--fall-delay) ease-in forwards;
+    }
+
+    @keyframes prizeTextIn {
+      0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+      50% { opacity: 1; transform: scale(1.15) rotate(2deg); }
+      70% { transform: scale(0.95) rotate(-1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes prizeGlow {
+      0% { filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.6)) drop-shadow(0 0 80px rgba(255, 170, 0, 0.3)); }
+      100% { filter: drop-shadow(0 0 60px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 120px rgba(255, 170, 0, 0.5)); }
+    }
+
+    @keyframes prizeGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes prizeFadeUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes prizeSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.2); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--x-drift), 110vh) rotate(var(--rot)); }
+    }
   </style>
 </head>
 <body>
@@ -734,8 +860,20 @@
       <span class="game-over-x">✕</span>
       <span class="game-over-x">✕</span>
     </div>
-    <div class="game-over-sub">3 Strike — Babak Selesai</div>
+    <div class="game-over-sub">3 Kali Kesalahan 😢😢😢</div>
     <div class="game-over-bar"><div class="game-over-bar-fill"></div></div>
+  </div>
+
+  <div class="prize-overlay" id="prizeOverlay">
+    <div class="prize-title">JAWABAN<br>BERHADIAH</div>
+    <div class="prize-subtitle">🎁 HADIAH SPESIAL 🎁</div>
+    <div class="prize-stars">
+      <span class="prize-star">⭐</span>
+      <span class="prize-star">🌟</span>
+      <span class="prize-star">✨</span>
+      <span class="prize-star">🌟</span>
+      <span class="prize-star">⭐</span>
+    </div>
   </div>
 
   <main class="stage" id="stage">
@@ -793,16 +931,16 @@
     const teamBName = "Tim Ristek";
 
     const gameData = {
-      question: "Tempat Favorite Mahasiswa PPKU untuk Mengerjakan Tugas",
+      question: "Matkul PPKU Yang Paling Gampang Untuk Dapat Nilai A",
       answers: [
-        { text: "Lobby Belakang CCR", points: 30, revealed: false },
-        { text: "HP", points: 24, revealed: false },
-        { text: "KUNCI", points: 18, revealed: false },
-        { text: "ID CARD", points: 11, revealed: false },
-        { text: "LAPTOP", points: 8, revealed: false },
-        { text: "BEKAL", points: 5, revealed: false },
-        { text: "JAS HUJAN", points: 3, revealed: false },
-        { text: "PAYUNG", points: 1, revealed: false }
+        { text: "Pendidikan Agama", points: 30, revealed: false },
+        { text: "Pertanian Innovatif", points: 24, revealed: false },
+        { text: "Pendidikan Pancasila", points: 18, revealed: false },
+        { text: "Pendidikan Kewarganegaraan", points: 11, revealed: false },
+        { text: "Bahasa Indonesia", points: 8, revealed: false },
+        { text: "Bahasa Inggris", points: 5, revealed: false },
+        { text: "Matematika Berpikir Logis (MBL)", points: 3, revealed: false },
+        { text: "Sosiologi", points: 1, revealed: false }
       ]
     };
 
@@ -973,6 +1111,11 @@
         slot.classList.add("revealed");
       }
 
+      // Answer #5 (index 4) = Jawaban Berhadiah!
+      if (index === 4) {
+        triggerPrizeAnimation();
+      }
+
       playRevealSound();
 
       animateCounter({
@@ -988,6 +1131,108 @@
           el.roundScore.textContent = String(state.roundScore);
         }
       });
+    }
+
+    function triggerPrizeAnimation() {
+      const overlay = document.getElementById("prizeOverlay");
+      // Spawn confetti particles
+      spawnConfetti(overlay, 50);
+      overlay.classList.add("active");
+      playTrumpetFanfare();
+
+      // Auto dismiss after 5 seconds
+      setTimeout(() => {
+        overlay.classList.remove("active");
+        // Remove confetti elements
+        overlay.querySelectorAll(".prize-confetti").forEach(c => c.remove());
+      }, 5000);
+    }
+
+    function spawnConfetti(container, count) {
+      const colors = ["#ffd700", "#ff6b6b", "#4ecdc4", "#ff9ff3", "#54a0ff", "#5f27cd", "#ff9f43", "#00d2d3"];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement("div");
+        c.className = "prize-confetti";
+        c.style.left = rand(5, 95) + "%";
+        c.style.top = rand(-20, 10) + "%";
+        c.style.width = rand(6, 14) + "px";
+        c.style.height = rand(6, 14) + "px";
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        c.style.setProperty("--fall-dur", rand(2, 4.5) + "s");
+        c.style.setProperty("--fall-delay", rand(0, 1.5) + "s");
+        c.style.setProperty("--x-drift", rand(-120, 120) + "px");
+        c.style.setProperty("--rot", rand(360, 1080) + "deg");
+        container.appendChild(c);
+      }
+    }
+
+    function playTrumpetFanfare() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!state.audioContext) state.audioContext = new AudioCtx();
+      const ctx = state.audioContext;
+      if (ctx.state === "suspended") ctx.resume();
+      const now = ctx.currentTime;
+
+      // Trumpet-like fanfare: TETETETEEEET!
+      function trumpet(freq, start, dur, vol) {
+        // Main brass tone (sawtooth + bandpass for trumpet timbre)
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc1.type = "sawtooth";
+        osc1.frequency.setValueAtTime(freq, now + start);
+        osc2.type = "square";
+        osc2.frequency.setValueAtTime(freq * 1.002, now + start);
+
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(freq * 2.5, now + start);
+        filter.Q.setValueAtTime(2, now + start);
+
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.03);
+        gain.gain.setValueAtTime(vol, now + start + dur * 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start(now + start);
+        osc1.stop(now + start + dur + 0.05);
+        osc2.start(now + start);
+        osc2.stop(now + start + dur + 0.05);
+      }
+
+      // TE-TE-TE-TE-TEEEEEET pattern (ascending triumphant fanfare)
+      // First burst: rapid short notes
+      trumpet(523, 0.0, 0.15, 0.22);   // C5 - TE
+      trumpet(523, 0.15, 0.15, 0.22);  // C5 - TE
+      trumpet(659, 0.30, 0.15, 0.24);  // E5 - TE
+      trumpet(659, 0.45, 0.15, 0.24);  // E5 - TE
+      trumpet(784, 0.60, 0.6, 0.28);   // G5 - TEEEEET! (long)
+
+      // Second burst: higher triumphant
+      trumpet(784, 1.3, 0.12, 0.22);   // G5
+      trumpet(784, 1.42, 0.12, 0.22);  // G5
+      trumpet(880, 1.54, 0.12, 0.24);  // A5
+      trumpet(880, 1.66, 0.12, 0.24);  // A5
+      trumpet(1047, 1.78, 0.8, 0.30);  // C6 - TEEEEET!! (triumphant high)
+
+      // Third burst: victory fanfare!
+      trumpet(784, 2.7, 0.1, 0.20);    // G5
+      trumpet(880, 2.8, 0.1, 0.22);    // A5
+      trumpet(988, 2.9, 0.1, 0.24);    // B5
+      trumpet(1047, 3.0, 1.2, 0.32);   // C6 - TEEEEEEEET!!! (grand finale)
+
+      // Harmony support on the long notes
+      trumpet(392, 0.60, 0.55, 0.12);  // G4 harmony
+      trumpet(523, 1.78, 0.75, 0.14);  // C5 harmony
+      trumpet(659, 3.0, 1.1, 0.16);    // E5 harmony
+      trumpet(784, 3.0, 1.1, 0.14);    // G5 harmony
     }
 
     function addStrike() {
